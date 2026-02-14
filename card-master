@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Card Master Puzzle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>🃏 Card Master Puzzle</h1>
+<p>Süre: <span id="timer">60</span></p>
+<p>Skor: <span id="score">0</span></p>
+
+<div class="game-board" id="board"></div>
+
+<button onclick="restartGame()">Yeniden Başlat</button>
+
+<script src="script.js"></script>
+</body>
+</html>
+body{
+  background:#1e1e2f;
+  color:white;
+  text-align:center;
+  font-family:Arial;
+}
+
+.game-board{
+  width:440px;
+  margin:20px auto;
+  display:grid;
+  grid-template-columns:repeat(4,100px);
+  gap:10px;
+}
+
+.card{
+  width:100px;
+  height:100px;
+  background:#444;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  cursor:pointer;
+  border-radius:10px;const board = document.getElementById("board");
+const timerDisplay = document.getElementById("timer");
+const scoreDisplay = document.getElementById("score");
+
+let symbols = ["🍎","🍌","🍇","🍒","🍍","🥝","🍉","🍑"];
+let cards = [...symbols, ...symbols];
+let flippedCards = [];
+let matched = 0;
+let score = 0;
+let time = 60;
+let timer;
+
+function shuffle(array){
+  return array.sort(()=>Math.random()-0.5);
+}
+
+function createBoard(){
+  board.innerHTML="";
+  shuffle(cards).forEach(symbol=>{
+    const card=document.createElement("div");
+    card.classList.add("card");
+    card.dataset.symbol=symbol;
+    card.innerText="";
+    card.addEventListener("click",flipCard);
+    board.appendChild(card);
+  });
+}
+
+function flipCard(){
+  if(flippedCards.length<2 && !this.classList.contains("flipped")){
+    this.classList.add("flipped");
+    this.innerText=this.dataset.symbol;
+    flippedCards.push(this);
+  }
+
+  if(flippedCards.length===2){
+    checkMatch();
+  }
+}
+
+function checkMatch(){
+  const [card1,card2]=flippedCards;
+
+  if(card1.dataset.symbol===card2.dataset.symbol){
+    matched++;
+    score+=10;
+    scoreDisplay.innerText=score;
+    flippedCards=[];
+  }else{
+    setTimeout(()=>{
+      card1.classList.remove("flipped");
+      card2.classList.remove("flipped");
+      card1.innerText="";
+      card2.innerText="";
+      flippedCards=[];
+    },800);
+  }
+
+  if(matched===8){
+    clearInterval(timer);
+    alert("Kazandın! 🎉");
+  }
+}
+
+function startTimer(){
+  timer=setInterval(()=>{
+    time--;
+    timerDisplay.innerText=time;
+
+    if(time===0){
+      clearInterval(timer);
+      alert("Süre doldu! ⏰");
+    }
+  },1000);
+}
+
+function restartGame(){
+  time=60;
+  score=0;
+  matched=0;
+  scoreDisplay.innerText=0;
+  timerDisplay.innerText=time;
+  clearInterval(timer);
+  createBoard();
+  startTimer();
+}
+
+createBoard();
+startTimer();
+
+  transition:0.3s;
+}
+
+.card.flipped{
+  background:#00bcd4;
+}
+button{
+  padding:10px 20px;
+  margin-top:10px;
+  font-size:16px;
+}
